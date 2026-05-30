@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spark Chatbot - Personal AI Command Centre</title>
+  
+  <!-- Premium Modern Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- CSS Styling (Premium Glassmorphism Dark Mode) -->
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --panel-bg: rgba(26, 30, 46, 0.45);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text: #eceae4;
+      --text-muted: #8e929d;
+      
+      /* Harmonious Palette Accents */
+      --blue: #2563a8;
+      --blue-glow: rgba(37, 99, 168, 0.35);
+      --teal: #0f6e56;
+      --teal-glow: rgba(15, 110, 86, 0.35);
+      --amber: #c4a96a;
+      --amber-glow: rgba(196, 169, 106, 0.3);
+      --red: #a32d2d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(37, 99, 168, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(15, 110, 86, 0.08) 0%, transparent 45%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(11, 12, 16, 0.7);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo-block {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-block h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, var(--text) 30%, var(--blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: var(--blue-glow);
+      color: var(--text);
+      border: 1px solid var(--blue);
+      border-radius: 4px;
+      padding: 2px 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 500;
+      font-size: 0.95rem;
+      padding: 0.5rem 1.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      background: var(--blue-glow);
+      border: 1px solid rgba(37, 99, 168, 0.4);
+      box-shadow: 0 0 15px rgba(37, 99, 168, 0.15);
+    }
+
+    /* ─── MAIN LAYOUT ─── */
+    .app-viewport {
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem;
+      display: flex;
+      gap: 2rem;
+    }
+
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 500px;
+    }
+
+    .panel-view {
+      display: none;
+      width: 100%;
+      height: 100%;
+      animation: fadeUp 0.4s ease forwards;
+    }
+
+    .panel-view.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .glass-card {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    /* ─── SETTINGS PANEL ─── */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .setting-group label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .setting-group input {
+      background: rgba(11, 12, 16, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 0.75rem 1rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .setting-group input:focus {
+      border-color: var(--blue);
+    }
+
+    .btn-action {
+      background: var(--blue);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1.5rem;
+      cursor: pointer;
+      transition: opacity 0.3s, transform 0.2s;
+    }
+
+    .btn-action:hover {
+      opacity: 0.9;
+    }
+
+    .btn-action:active {
+      transform: scale(0.98);
+    }
+
+    /* ─── TEXT CHAT PANEL ─── */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 600px;
+    }
+
+    .chat-history {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .chat-bubble {
+      max-width: 80%;
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: var(--blue-glow);
+      border: 1px solid rgba(37, 99, 168, 0.3);
+    }
+
+    .chat-bubble.assistant {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .chat-input-bar textarea {
+      flex: 1;
+      background: rgba(11, 12, 16, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 0.75rem 1rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      resize: none;
+      height: 50px;
+      transition: border-color 0.3s;
+    }
+
+    .chat-input-bar textarea:focus {
+      border-color: var(--blue);
+    }
+
+    /* ─── VOICE CORE PANEL ─── */
+    .voice-grid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      min-height: 350px;
+    }
+
+    .mic-button {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: var(--teal-glow);
+      border: 2px solid var(--teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .mic-button svg {
+      width: 44px;
+      height: 44px;
+      fill: var(--text);
+      transition: fill 0.3s;
+    }
+
+    .mic-button.recording {
+      background: rgba(163, 45, 45, 0.25);
+      border-color: var(--red);
+      animation: pulseRecord 1.5s infinite;
+    }
+
+    .voice-status {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* ─── CREATIVE LAB PANEL ─── */
+    .job-history-container {
+      margin-top: 2rem;
+    }
+
+    .job-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    .job-table th, .job-table td {
+      border: 1px solid var(--border-color);
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    .job-table th {
+      background: rgba(255, 255, 255, 0.02);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+    }
+
+    .job-status-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 4px;
+      padding: 2px 8px;
+      text-transform: uppercase;
+    }
+
+    .job-status-badge.running {
+      background: var(--amber-glow);
+      color: var(--amber);
+      border: 1px solid var(--amber);
+    }
+
+    .job-status-badge.completed {
+      background: var(--teal-glow);
+      color: var(--text);
+      border: 1px solid var(--teal);
+    }
+
+    .job-status-badge.failed {
+      background: rgba(163, 45, 45, 0.15);
+      color: #ff5f5f;
+      border: 1px solid var(--red);
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulseRecord {
+      0% {
+        box-shadow: 0 0 0 0 rgba(163, 45, 45, 0.5);
+      }
+      70% {
+        box-shadow: 0 0 0 20px rgba(163, 45, 45, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(163, 45, 45, 0);
+      }
+    }
+
+    /* ─── CLUSTER ORCHESTRATOR PANEL ─── */
+    .orchestrator-bar {
+      background: rgba(11, 12, 16, 0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 73px;
+      z-index: 99;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .orchestrator-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .node-status-container {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .node-status-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .node-status-light {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #8e929d;
+      box-shadow: 0 0 8px rgba(142, 146, 157, 0.5);
+      display: inline-block;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    .node-status-text {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .node-status-val {
+      color: var(--text-muted);
+      font-weight: normal;
+    }
+
+    .cluster-action-btn-styled {
+      padding: 0.35rem 1rem;
+      font-size: 0.8rem;
+      background: var(--teal);
+      border: 1px solid var(--teal);
+      border-radius: 6px;
+      box-shadow: 0 0 10px rgba(15, 110, 86, 0.25);
+      display: none;
+      align-items: center;
+      gap: 0.4rem;
+      height: 32px;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .cluster-action-icon-styled {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+      display: inline-block;
+    }
+
+    .gpu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .gpu-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .gpu-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .gpu-title-a0 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .gpu-title-a1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--teal);
+    }
+
+    .gpu-title-b0 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--amber);
+    }
+
+    .gpu-title-b1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #c46a6a;
+    }
+
+    .gpu-title-c0 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #a26cc4;
+    }
+
+    .gpu-light {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #8e929d;
+      box-shadow: 0 0 6px rgba(142, 146, 157, 0.4);
+    }
+
+    .gpu-subtitle {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .gpu-select-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .gpu-select-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .gpu-select-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .gpu-select-element {
+      flex: 1;
+      background: rgba(11, 12, 16, 0.7);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 0.35rem 0.5rem;
+      font-family: inherit;
+      font-size: 0.75rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .gpu-load-btn-a0 {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.75rem;
+      background: var(--blue);
+      border-radius: 6px;
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    .gpu-load-btn-a1 {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.75rem;
+      background: var(--teal);
+      border-radius: 6px;
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    .gpu-load-btn-b0 {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.75rem;
+      background: var(--amber);
+      border-radius: 6px;
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    .gpu-load-btn-b1 {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.75rem;
+      background: #c46a6a;
+      border-radius: 6px;
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    .gpu-load-btn-c0 {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.75rem;
+      background: #a26cc4;
+      border-radius: 6px;
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    .gpu-status-row {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .gpu-status-val {
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── HEADER ─── -->
+  <header>
+    <div class="logo-block">
+      <h1>SPARK CHATBOT</h1>
+      <span class="logo-badge">Gen II</span>
+    </div>
+    
+    <nav class="nav-tabs" role="tablist" aria-label="Command Panels">
+      <button class="tab-btn active" role="tab" aria-selected="true" onclick="switchView('chat')" data-view="chat">Text Console</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchView('voice')" data-view="voice">Voice Core</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchView('voiceover')" data-view="voiceover">Audio Voiceover</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchView('music')" data-view="music">Music Lab</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchView('image')" data-view="image">Image Studio</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchView('creative')" data-view="creative">Creative Lab</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchView('settings')" data-view="settings">Command Settings</button>
+    </nav>
+  </header>
+
+  <!-- ─── GLOBAL CLUSTER ORCHESTRATOR BAR ─── -->
+  <div class="orchestrator-bar" aria-label="Orchestrator Panel">
+    
+    <!-- Top row: Node Statuses & Actions -->
+    <div class="orchestrator-header">
+      <div class="node-status-container">
+        <div class="node-status-item">
+          <span id="node-b-light" class="node-status-light" aria-hidden="true"></span>
+          <span class="node-status-text">Node B (Windows): <span id="node-b-status" class="node-status-val" aria-live="polite">offline</span></span>
+        </div>
+        <div class="node-status-item">
+          <span id="node-a-light" class="node-status-light" aria-hidden="true"></span>
+          <span class="node-status-text">Node A (Ubuntu): <span id="node-a-status" class="node-status-val" aria-live="polite">offline</span></span>
+        </div>
+      </div>
+      
+      <!-- Glowing Action Button -->
+      <button id="clusterActionBtn" class="cluster-action-btn-styled" onclick="triggerClusterAction()">
+        <span id="clusterActionIcon" class="cluster-action-icon-styled" aria-hidden="true"></span>
+        <span id="clusterActionText">Start Services</span>
+      </button>
+    </div>
+
+    <!-- GPU Dynamic Grid Row -->
+    <div class="gpu-grid">
+      
+      <!-- GPU 0: Node A RTX 3090 -->
+      <div class="gpu-card" id="gpu-card-a0">
+        <div class="gpu-card-header">
+          <span class="gpu-title-a0">Node A - GPU 0</span>
+          <span id="gpu-light-a0" class="gpu-light" aria-hidden="true"></span>
+        </div>
+        <div class="gpu-subtitle">RTX 3090 (24GB VRAM)</div>
+        <div class="gpu-select-container">
+          <label for="gpu-select-a0" class="gpu-select-label">Allocated Engine Model:</label>
+          <div class="gpu-select-row">
+            <select id="gpu-select-a0" class="gpu-select-element">
+              <optgroup label="Text LLMs (Ollama)">
+                <option value="qwen3:4b">qwen3:4b (Default)</option>
+                <option value="qwen2.5-coder:32b">qwen2.5-coder:32b</option>
+                <option value="deepseek-r1:8b">deepseek-r1:8b</option>
+              </optgroup>
+              <optgroup label="Visual Engines">
+                <option value="flux1-schnell-q8.gguf" selected>Flux 1 Schnell</option>
+                <option value="flux2-dev-Q8_0.gguf">Flux 2 Dev (Heavy)</option>
+                <option value="wan2.2_14b_q4.gguf">Wan 2.2 Video (14B)</option>
+              </optgroup>
+              <optgroup label="STT Whisper Models">
+                <option value="distil-large-v3">Whisper Distil V3</option>
+                <option value="base">Whisper Base</option>
+                <option value="tiny">Whisper Tiny</option>
+              </optgroup>
+              <optgroup label="TTS Kokoro Voices">
+                <option value="af_bella">Kokoro af_bella</option>
+                <option value="am_adam">Kokoro am_adam</option>
+                <option value="bf_emma">Kokoro bf_emma</option>
+              </optgroup>
+            </select>
+            <button class="btn-action gpu-load-btn-a0" id="gpu-btn-a0" onclick="loadGpuModel('a0')" aria-label="Load model on Node A GPU 0">Load</button>
+          </div>
+        </div>
+        <div class="gpu-status-row">
+          <span>Status:</span>
+          <span id="gpu-status-a0" class="gpu-status-val" aria-live="polite">Standby</span>
+        </div>
+      </div>
+
+      <!-- GPU 1: Node A RTX 3060 -->
+      <div class="gpu-card" id="gpu-card-a1">
+        <div class="gpu-card-header">
+          <span class="gpu-title-a1">Node A - GPU 1</span>
+          <span id="gpu-light-a1" class="gpu-light" aria-hidden="true"></span>
+        </div>
+        <div class="gpu-subtitle">RTX 3060 (12GB VRAM)</div>
+        <div class="gpu-select-container">
+          <label for="gpu-select-a1" class="gpu-select-label">Allocated Engine Model:</label>
+          <div class="gpu-select-row">
+            <select id="gpu-select-a1" class="gpu-select-element">
+              <optgroup label="Text LLMs (Ollama)">
+                <option value="qwen3:4b">qwen3:4b (Default)</option>
+                <option value="qwen2.5-coder:32b">qwen2.5-coder:32b</option>
+                <option value="deepseek-r1:8b">deepseek-r1:8b</option>
+              </optgroup>
+              <optgroup label="Visual Engines">
+                <option value="flux1-schnell-q8.gguf">Flux 1 Schnell</option>
+                <option value="flux2-dev-Q8_0.gguf">Flux 2 Dev (Heavy)</option>
+                <option value="wan2.2_14b_q4.gguf">Wan 2.2 Video (14B)</option>
+              </optgroup>
+              <optgroup label="STT Whisper Models">
+                <option value="distil-large-v3" selected>Whisper Distil V3</option>
+                <option value="base">Whisper Base</option>
+                <option value="tiny">Whisper Tiny</option>
+              </optgroup>
+              <optgroup label="TTS Kokoro Voices">
+                <option value="af_bella">Kokoro af_bella</option>
+                <option value="am_adam">Kokoro am_adam</option>
+                <option value="bf_emma">Kokoro bf_emma</option>
+              </optgroup>
+            </select>
+            <button class="btn-action gpu-load-btn-a1" id="gpu-btn-a1" onclick="loadGpuModel('a1')" aria-label="Load model on Node A GPU 1">Load</button>
+          </div>
+        </div>
+        <div class="gpu-status-row">
+          <span>Status:</span>
+          <span id="gpu-status-a1" class="gpu-status-val" aria-live="polite">Standby</span>
+        </div>
+      </div>
+
+      <!-- GPU 2: Node B RTX 3060 Ti -->
+      <div class="gpu-card" id="gpu-card-b0">
+        <div class="gpu-card-header">
+          <span class="gpu-title-b0">Node B - GPU 0</span>
+          <span id="gpu-light-b0" class="gpu-light" aria-hidden="true"></span>
+        </div>
+        <div class="gpu-subtitle">RTX 3060 Ti (8GB VRAM)</div>
+        <div class="gpu-select-container">
+          <label for="gpu-select-b0" class="gpu-select-label">Allocated Engine Model:</label>
+          <div class="gpu-select-row">
+            <select id="gpu-select-b0" class="gpu-select-element">
+              <optgroup label="Text LLMs (Ollama)">
+                <option value="qwen3:4b" selected>qwen3:4b (Default)</option>
+                <option value="qwen2.5-coder:32b">qwen2.5-coder:32b</option>
+                <option value="deepseek-r1:8b">deepseek-r1:8b</option>
+              </optgroup>
+              <optgroup label="Visual Engines">
+                <option value="flux1-schnell-q8.gguf">Flux 1 Schnell</option>
+                <option value="flux2-dev-Q8_0.gguf">Flux 2 Dev (Heavy)</option>
+                <option value="wan2.2_14b_q4.gguf">Wan 2.2 Video (14B)</option>
+              </optgroup>
+              <optgroup label="STT Whisper Models">
+                <option value="distil-large-v3">Whisper Distil V3</option>
+                <option value="base">Whisper Base</option>
+                <option value="tiny">Whisper Tiny</option>
+              </optgroup>
+              <optgroup label="TTS Kokoro Voices">
+                <option value="af_bella">Kokoro af_bella</option>
+                <option value="am_adam">Kokoro am_adam</option>
+                <option value="bf_emma">Kokoro bf_emma</option>
+              </optgroup>
+            </select>
+            <button class="btn-action gpu-load-btn-b0" id="gpu-btn-b0" onclick="loadGpuModel('b0')" aria-label="Load model on Node B GPU 0">Load</button>
+          </div>
+        </div>
+        <div class="gpu-status-row">
+          <span>Status:</span>
+          <span id="gpu-status-b0" class="gpu-status-val" aria-live="polite">Standby</span>
+        </div>
+      </div>
+
+      <!-- GPU 3: Node B RTX 3060 -->
+      <div class="gpu-card" id="gpu-card-b1">
+        <div class="gpu-card-header">
+          <span class="gpu-title-b1">Node B - GPU 1</span>
+          <span id="gpu-light-b1" class="gpu-light" aria-hidden="true"></span>
+        </div>
+        <div class="gpu-subtitle">RTX 3060 (12GB VRAM)</div>
+        <div class="gpu-select-container">
+          <label for="gpu-select-b1" class="gpu-select-label">Allocated Engine Model:</label>
+          <div class="gpu-select-row">
+            <select id="gpu-select-b1" class="gpu-select-element">
+              <optgroup label="Text LLMs (Ollama)">
+                <option value="qwen3:4b">qwen3:4b (Default)</option>
+                <option value="qwen2.5-coder:32b">qwen2.5-coder:32b</option>
+                <option value="deepseek-r1:8b">deepseek-r1:8b</option>
+              </optgroup>
+              <optgroup label="Visual Engines">
+                <option value="flux1-schnell-q8.gguf">Flux 1 Schnell</option>
+                <option value="flux2-dev-Q8_0.gguf">Flux 2 Dev (Heavy)</option>
+                <option value="wan2.2_14b_q4.gguf">Wan 2.2 Video (14B)</option>
+              </optgroup>
+              <optgroup label="STT Whisper Models">
+                <option value="distil-large-v3">Whisper Distil V3</option>
+                <option value="base">Whisper Base</option>
+                <option value="tiny">Whisper Tiny</option>
+              </optgroup>
+              <optgroup label="TTS Kokoro Voices">
+                <option value="af_bella" selected>Kokoro af_bella</option>
+                <option value="am_adam">Kokoro am_adam</option>
+                <option value="bf_emma">Kokoro bf_emma</option>
+              </optgroup>
+            </select>
+            <button class="btn-action gpu-load-btn-b1" id="gpu-btn-b1" onclick="loadGpuModel('b1')" aria-label="Load model on Node B GPU 1">Load</button>
+          </div>
+        </div>
+        <div class="gpu-status-row">
+          <span>Status:</span>
+          <span id="gpu-status-b1" class="gpu-status-val" aria-live="polite">Standby</span>
+        </div>
+      </div>
+
+      <!-- GPU 4: Control PC GTX 1660 Super -->
+      <div class="gpu-card" id="gpu-card-c0">
+        <div class="gpu-card-header">
+          <span class="gpu-title-c0">Control PC - GPU 0</span>
+          <span id="gpu-light-c0" class="gpu-light" aria-hidden="true"></span>
+        </div>
+        <div class="gpu-subtitle">GTX 1660 Super (6GB VRAM)</div>
+        <div class="gpu-select-container">
+          <label for="gpu-select-c0" class="gpu-select-label">Allocated Engine Model:</label>
+          <div class="gpu-select-row">
+            <select id="gpu-select-c0" class="gpu-select-element">
+              <optgroup label="Text LLMs (Ollama)">
+                <option value="qwen3:4b" selected>qwen3:4b (Default)</option>
+                <option value="qwen2.5-coder:32b">qwen2.5-coder:32b</option>
+                <option value="deepseek-r1:8b">deepseek-r1:8b</option>
+              </optgroup>
+              <optgroup label="Visual Engines">
+                <option value="flux1-schnell-q8.gguf">Flux 1 Schnell</option>
+                <option value="flux2-dev-Q8_0.gguf">Flux 2 Dev (Heavy)</option>
+                <option value="wan2.2_14b_q4.gguf">Wan 2.2 Video (14B)</option>
+              </optgroup>
+              <optgroup label="STT Whisper Models">
+                <option value="distil-large-v3">Whisper Distil V3</option>
+                <option value="base">Whisper Base</option>
+                <option value="tiny">Whisper Tiny</option>
+              </optgroup>
+              <optgroup label="TTS Kokoro Voices">
+                <option value="af_bella">Kokoro af_bella</option>
+                <option value="am_adam">Kokoro am_adam</option>
+                <option value="bf_emma">Kokoro bf_emma</option>
+              </optgroup>
+            </select>
+            <button class="btn-action gpu-load-btn-c0" id="gpu-btn-c0" onclick="loadGpuModel('c0')" aria-label="Load model on Control PC GPU 0">Load</button>
+          </div>
+        </div>
+        <div class="gpu-status-row">
+          <span>Status:</span>
+          <span id="gpu-status-c0" class="gpu-status-val" aria-live="polite">Standby</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── MAIN PORT ─── -->
+  <div class="app-viewport">
+    <main class="main-content">
+      
+      <!-- 1. TEXT CONSOLE -->
+      <div id="view-chat" class="panel-view active glass-card" style="padding: 1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">
+          <h2 style="font-size:1.2rem; color:var(--text);">Text Command Console</h2>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <label for="chatGpuSelect" style="font-size:0.8rem; color:var(--text-muted); font-weight:500;">Target GPU:</label>
+            <select id="chatGpuSelect" style="background: rgba(11, 12, 16, 0.7); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text); padding: 0.35rem 0.75rem; font-family: inherit; font-size: 0.8rem; outline: none; cursor:pointer;">
+              <option value="a0">Node A - GPU 0 (RTX 3090 - 24GB)</option>
+              <option value="a1">Node A - GPU 1 (RTX 3060 - 12GB)</option>
+              <option value="b0" selected>Node B - GPU 0 (RTX 3060 Ti - 8GB)</option>
+              <option value="b1">Node B - GPU 1 (RTX 3060 - 12GB)</option>
+              <option value="c0">Control PC - GPU 0 (GTX 1660 Super - 6GB)</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="chat-container">
+          <div class="chat-history" id="chatHistory" aria-live="polite">
+            <div class="chat-bubble assistant">
+              Hello Commander. Spark offline-transport initialized. State persistent. Ready for prompt directives.
+            </div>
+          </div>
+          <!-- Staged Image Preview Area -->
+          <div id="chatStagedImageZone" style="display:none; padding: 0.5rem; border-top: 1px solid var(--border-color); align-items:center; gap: 0.5rem;">
+            <div style="position:relative; width: 60px; height: 60px; border-radius: 6px; overflow:hidden; border: 1px solid var(--blue);">
+              <img id="chatStagedImagePreview" src="" alt="Staged upload preview" style="width:100%; height:100%; object-fit:cover;">
+              <span onclick="clearStagedImage()" style="position:absolute; top:2px; right:2px; background: rgba(0,0,0,0.7); color:#fff; border-radius:50%; width:18px; height:18px; display:flex; align-items:center; justify-content:center; font-size:12px; cursor:pointer; font-weight:bold;">&times;</span>
+            </div>
+            <span style="font-size:0.8rem; color:var(--text-muted);">Staged for vision processing</span>
+          </div>
+          <div class="chat-input-bar">
+            <!-- Hidden File Input -->
+            <input type="file" id="chatImageFileInput" accept="image/*" style="display:none;" onchange="handleImageAttachment(event)">
+            <button class="btn-action" style="background:rgba(255,255,255,0.05); border:1px solid var(--border-color); display:flex; align-items:center; justify-content:center; padding:0 1rem;" onclick="triggerImageAttachment()" aria-label="Attach file or image">
+              <svg viewBox="0 0 24 24" style="width:20px; height:20px; fill:var(--text-muted);" aria-hidden="true">
+                <path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-3.31 2.69-6 6-6s6 2.69 6 6v11.5c0 4.14-3.36 7.5-7.5 7.5S5.5 20.64 5.5 16.5V6H7v10.5c0 3.03 2.47 5.5 5.5 5.5s5.5-2.47 5.5-5.5V5c0-2.48-2.02-4.5-4.5-4.5S9 2.52 9 5v12.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V6h1.5z"/>
+              </svg>
+            </button>
+            <textarea id="chatInput" placeholder="Enter prompting directives for execution..." onkeydown="handleChatSubmit(event)" aria-label="Chat input message"></textarea>
+            <button id="sendChatBtn" class="btn-action" onclick="submitTextMessage()">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. VOICE CORE -->
+      <div id="view-voice" class="panel-view glass-card" style="padding: 1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">
+          <h2 style="font-size:1.2rem; color:var(--teal);">Voice Core Engine (Real-time Speech-to-Text)</h2>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <label for="voiceGpuSelect" style="font-size:0.8rem; color:var(--text-muted); font-weight:500;">Target STT GPU:</label>
+            <select id="voiceGpuSelect" style="background: rgba(11, 12, 16, 0.7); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text); padding: 0.35rem 0.75rem; font-family: inherit; font-size: 0.8rem; outline: none; cursor:pointer;">
+              <option value="a0">Node A - GPU 0 (RTX 3090 - 24GB)</option>
+              <option value="a1" selected>Node A - GPU 1 (RTX 3060 - 12GB)</option>
+              <option value="b0">Node B - GPU 0 (RTX 3060 Ti - 8GB)</option>
+              <option value="b1">Node B - GPU 1 (RTX 3060 - 12GB)</option>
+              <option value="c0">Control PC - GPU 0 (GTX 1660 Super - 6GB)</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="voice-grid" style="min-height: 300px;">
+          <button class="mic-button" id="micBtn" onclick="toggleVoiceRecording()" aria-label="Toggle voice microphone recording">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.42 2.72 6.2 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
+            </svg>
+          </button>
+          <div class="voice-status" id="voiceStatus" aria-live="polite">Tap microphone to transmit voice current</div>
+          <audio id="voicePlayer" style="display:none;" controls></audio>
+        </div>
+      </div>
+
+      <!-- 2.5. AUDIO VOICEOVER -->
+      <div id="view-voiceover" class="panel-view glass-card" style="padding: 1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">
+          <h2 style="font-size:1.2rem; color:#c46a6a;">Audio Voiceover Studio (Kokoro Synthesis)</h2>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <label for="voiceoverGpuSelect" style="font-size:0.8rem; color:var(--text-muted); font-weight:500;">Target GPU:</label>
+            <select id="voiceoverGpuSelect" style="background: rgba(11, 12, 16, 0.7); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text); padding: 0.35rem 0.75rem; font-family: inherit; font-size: 0.8rem; outline: none; cursor:pointer;">
+              <option value="a0">Node A - GPU 0 (RTX 3090 - 24GB)</option>
+              <option value="a1">Node A - GPU 1 (RTX 3060 - 12GB)</option>
+              <option value="b0">Node B - GPU 0 (RTX 3060 Ti - 8GB)</option>
+              <option value="b1" selected>Node B - GPU 1 (RTX 3060 - 12GB)</option>
+              <option value="c0">Control PC - GPU 0 (GTX 1660 Super - 6GB)</option>
+            </select>
+          </div>
+        </div>
+        <div class="settings-grid" style="margin-bottom: 1.5rem;">
+          <div class="setting-group" style="grid-column: span 2;">
+            <label for="voiceoverScript">Script Voiceover Text</label>
+            <textarea id="voiceoverScript" placeholder="Type the text you want Kokoro to synthesize into a premium high-fidelity voiceover..." style="background: rgba(11, 12, 16, 0.6); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text); padding: 0.75rem 1rem; font-family: inherit; font-size: 0.95rem; outline: none; height: 100px; resize: vertical;"></textarea>
+          </div>
+          <div class="setting-group">
+            <label for="voiceoverVoiceSelect">Voice Persona</label>
+            <select id="voiceoverVoiceSelect" style="background: rgba(11, 12, 16, 0.6); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text); padding: 0.75rem; outline: none; font-family: inherit; cursor:pointer;">
+              <option value="af_bella" selected>Bella (Female - American)</option>
+              <option value="am_adam">Adam (Male - American)</option>
+              <option value="bf_emma">Emma (Female - British)</option>
+              <option value="am_michael">Michael (Male - American)</option>
+            </select>
+          </div>
+          <div class="setting-group">
+            <label for="voiceoverSpeed">Synthesis Speed (multiplier)</label>
+            <div style="display:flex; align-items:center; gap: 0.75rem; margin-top:0.25rem;">
+              <input type="range" id="voiceoverSpeed" min="0.5" max="2.0" step="0.1" value="1.0" oninput="document.getElementById('speedVal').innerText = this.value + 'x'" style="flex:1; cursor:pointer;">
+              <span id="speedVal" style="font-family:'Outfit', sans-serif; font-size:0.9rem; font-weight:600; color:var(--amber); width:40px;">1.0x</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <button id="submitVoiceoverBtn" class="btn-action" onclick="submitVoiceoverJob()" style="background:#c46a6a; display:flex; align-items:center; gap:0.5rem;">
+            <span>Synthesize Voiceover</span>
+          </button>
+          <div id="voiceoverPlayerContainer" style="display:none; flex:1; min-width:250px; background:rgba(255,255,255,0.03); border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius:8px; align-items:center; gap:1rem;">
+            <span style="font-size:0.8rem; color:var(--text-muted);">Result:</span>
+            <audio id="voiceoverPlayer" controls style="flex:1; height:32px;"></audio>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.7. MUSIC LAB -->
+      <div id="view-music" class="panel-view glass-card" style="padding: 1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">
+          <h2 style="font-size:1.2rem; color:#a26cc4;">Music Lab Studio (ComfyUI / MMAudio)</h2>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <label for="musicGpuSelect" style="font-size:0.8rem; color:var(--text-muted); font-weight:500;">Target GPU:</label>
+            <select id="musicGpuSelect" style="background: rgba(11, 12, 16, 0.7); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text); padding: 0.35rem 0.75rem; font-family: inherit; font-size: 0.8rem; outline: none; cursor:pointer;">
+              <option value="a0" selected>Node A - GPU 0 (RTX 3090 - 24GB)</option>
+              <option value="a1">Node A - GPU 1 (RTX 3060 - 12GB)</option>
+              <option value="b0">Node B - GPU 0 (RTX 3060 Ti - 8GB)</option>
+              <option value="b1">Node B - GPU 1 (RTX 3060 - 12GB)</option>
+              <option value="c0">Control PC - GPU 0 (GTX 1660 Super - 6GB)</option>
+            </select>
+          </div>
+        </div>
+        <div class="settings-grid" style="margin-bottom: 1.5rem;">
+          <div class="setting-group" style="grid-column: span 2;">
+            <label for="musicPrompt">Music/SFX Prompt Directive</label>
+            <input type="text" id="musicPrompt" placeholder="Describe music: e.g. 'lo-fi synthwave beat, cozy fireplace ambiance, rain on window, 80bpm'..." style="background: rgba(11, 12, 16, 0.6); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text); padding: 0.75rem 1rem; font-family: inherit; outline: none;">
+          </div>
+          <div class="setting-group">
+            <label for="musicDuration">Track Duration (seconds)</label>
+            <div style="display:flex; align-items:center; gap: 0.75rem; margin-top:0.25rem;">
+              <input type="range" id="musicDuration" min="5" max="30" step="5" value="10" oninput="document.getElementById('durationVal').innerText = this.value + 's'" style="flex:1; cursor:pointer;">
+              <span id="durationVal" style="font-family:'Outfit', sans-serif; font-size:0.9rem; font-weight:600; color:#a26cc4; width:35px;">10s</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <button id="submitMusicBtn" class="btn-action" onclick="submitMusicJob()" style="background:#a26cc4; display:flex; align-items:center; gap:0.5rem;">
+            <span>Generate Music Track</span>
+          </button>
+          <div id="musicPlayerContainer" style="display:none; flex:1; min-width:250px; background:rgba(255,255,255,0.03); border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius:8px; align-items:center; gap:1rem;">
+            <span style="font-size:0.8rem; color:var(--text-muted);">Result:</span>
+            <audio id="musicPlayer" controls style="flex:1; height:32px;"></audio>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. CREATIVE LAB -->
+      <div id="view-creative" class="panel-view glass-card" style="padding: 1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">
+          <h2 style="font-size:1.2rem; color:var(--amber);">Asynchronous Video Generation</h2>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <label for="videoGpuSelect" style="font-size:0.8rem; color:var(--text-muted); font-weight:500;">Target GPU:</label>
+            <select id="videoGpuSelect" style="background: rgba(11, 12, 16, 0.7); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text); padding: 0.35rem 0.75rem; font-family: inherit; font-size: 0.8rem; outline: none; cursor:pointer;">
+              <option value="a0" selected>Node A - GPU 0 (RTX 3090 - 24GB)</option>
+              <option value="a1">Node A - GPU 1 (RTX 3060 - 12GB)</option>
+              <option value="b0">Node B - GPU 0 (RTX 3060 Ti - 8GB)</option>
+              <option value="b1">Node B - GPU 1 (RTX 3060 - 12GB)</option>
+              <option value="c0">Control PC - GPU 0 (GTX 1660 Super - 6GB)</option>
+            </select>
+          </div>
+        </div>
+        <div class="setting-group" style="margin-bottom: 1.5rem;">
+          <label for="videoPrompt">Wan 2.2 14B Q4 Prompt Directive</label>
+          <input type="text" id="videoPrompt" placeholder="Describe cinematic camera pans, macro renders, cosmic movements...">
+        </div>
+        <button id="submitVideoBtn" class="btn-action" onclick="submitVideoJob()">Generate Video</button>
+
+        <div class="job-history-container">
+          <h3 style="margin-bottom: 0.75rem;">Active Generation Jobs</h3>
+          <table class="job-table">
+            <thead>
+              <tr>
+                <th>Job ID</th>
+                <th>Input Prompt</th>
+                <th>Model</th>
+                <th>Target GPU</th>
+                <th>Status</th>
+                <th>Outputs</th>
+              </tr>
+            </thead>
+            <tbody id="jobTableBody" aria-live="polite">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3.5. IMAGE STUDIO -->
+      <div id="view-image" class="panel-view glass-card" style="padding: 1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">
+          <h2 style="font-size:1.2rem; color:var(--blue);">Local Flux Image Studio</h2>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <label for="imageGpuSelect" style="font-size:0.8rem; color:var(--text-muted); font-weight:500;">Target GPU:</label>
+            <select id="imageGpuSelect" style="background: rgba(11, 12, 16, 0.7); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text); padding: 0.35rem 0.75rem; font-family: inherit; font-size: 0.8rem; outline: none; cursor:pointer;">
+              <option value="a0" selected>Node A - GPU 0 (RTX 3090 - 24GB)</option>
+              <option value="a1">Node A - GPU 1 (RTX 3060 - 12GB)</option>
+              <option value="b0">Node B - GPU 0 (RTX 3060 Ti - 8GB)</option>
+              <option value="b1">Node B - GPU 1 (RTX 3060 - 12GB)</option>
+              <option value="c0">Control PC - GPU 0 (GTX 1660 Super - 6GB)</option>
+            </select>
+          </div>
+        </div>
+        <div class="settings-grid" style="margin-bottom: 1.5rem;">
+          <div class="setting-group">
+            <label for="imagePrompt">Prompt Directive</label>
+            <input type="text" id="imagePrompt" placeholder="Describe highly detailed landscapes, macro portraits, high-contrast scenes...">
+          </div>
+          <div class="setting-group">
+            <label for="imageAspectRatio">Aspect Ratio</label>
+            <select id="imageAspectRatio" style="background: rgba(11, 12, 16, 0.6); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text); padding: 0.75rem; outline: none; font-family: inherit;">
+              <option value="1024x1024">Square (1:1 - 1024x1024)</option>
+              <option value="1216x832">Landscape (3:2 - 1216x832)</option>
+              <option value="832x1216">Portrait (2:3 - 832x1216)</option>
+              <option value="1344x768">Widescreen (16:9 - 1344x768)</option>
+            </select>
+          </div>
+        </div>
+        <button id="submitImageBtn" class="btn-action" onclick="submitImageJob()">Generate Image</button>
+
+        <div class="job-history-container">
+          <h3 style="margin-bottom: 0.75rem;">Active Image Jobs</h3>
+          <table class="job-table">
+            <thead>
+              <tr>
+                <th>Job ID</th>
+                <th>Input Prompt</th>
+                <th>Model</th>
+                <th>Target GPU</th>
+                <th>Status</th>
+                <th>Outputs</th>
+              </tr>
+            </thead>
+            <tbody id="imageJobTableBody" aria-live="polite">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. COMMAND SETTINGS -->
+      <div id="view-settings" class="panel-view glass-card">
+        <h2 style="margin-bottom: 1rem;">Distributed Network Configuration</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+          Map your secure Cloudflare Tunnel endpoints to establish a permanent hybrid transport loop.
+        </p>
+        
+        <div class="settings-grid">
+          <div class="setting-group">
+            <label for="nodeAUrl">Node A Endpoint (Ubuntu / RTX 3090)</label>
+            <input type="text" id="nodeAUrl" value="http://localhost:8000" placeholder="https://node-a.cloudflare-domain.com">
+          </div>
+          <div class="setting-group">
+            <label for="nodeBUrl">Node B Endpoint (Windows / RTX 3060 Ti + RTX 3060)</label>
+            <input type="text" id="nodeBUrl" value="http://localhost:8000" placeholder="https://node-b.cloudflare-domain.com">
+          </div>
+          <div class="setting-group">
+            <label for="apiKey">Global Secure Authorization Key (X-API-Key)</label>
+            <input type="password" id="apiKey" value="" placeholder="Enter your custom secure API token">
+          </div>
+        </div>
+        
+        <button class="btn-action" style="margin-top: 2rem;" onclick="saveSettings()">Save Configuration</button>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

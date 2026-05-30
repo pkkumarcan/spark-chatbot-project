@@ -1,0 +1,40 @@
+# Spark Chatbot Project - Git Ignore
+
+# Credentials & System Configurations
+.env
+.env.local
+*.pem
+*.key
+*.cert
+*.crt
+
+# Python Cache & Runtime Environment
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.env/
+build/
+dist/
+*.egg-info/
+
+# Databases & Dynamic Storage
+*.db
+*.sqlite
+*.sqlite3
+.chroma/
+/middleware/data/
+/middleware/output/
+
+# OS/Editor Specific Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.suo
+*.user
+
+# Document Generation Artifacts
+*.docx
